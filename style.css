@@ -1,0 +1,58 @@
+:root{--bg:#f5f6f8;--fg:#1c2330;--muted:#4b5565;--card:#fff;--line:#c9ced8;--pri:#1d4ed8;--pri-fg:#fff;--ok:#0f7a3d;--warn:#8a4b00;--warn-bg:#fff4e0;--danger:#b42318}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.6 system-ui,-apple-system,"Noto Sans TC","Microsoft JhengHei",sans-serif;background:var(--bg);color:var(--fg)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.skip{position:absolute;left:-999px;top:0;background:#000;color:#fff;padding:.5rem 1rem;z-index:10}
+.skip:focus{left:0}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:1rem;padding:1rem clamp(1rem,4vw,2rem);background:var(--card);border-bottom:1px solid var(--line)}
+h1{margin:0;font-size:1.4rem}
+h2{margin:0 0 .75rem;font-size:1.15rem}
+.sub{margin:.2rem 0 0;color:var(--muted)}
+main{max-width:1200px;margin:0 auto;padding:1rem clamp(.75rem,3vw,2rem)}
+.panel,.help{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:1rem;margin-bottom:1rem}
+.help summary,.cfg summary{cursor:pointer;font-weight:600}
+.help ol{margin:.5rem 0 0;padding-left:1.4rem}
+.layout{display:grid;gap:1rem;grid-template-columns:1fr}
+@media(min-width:900px){.layout{grid-template-columns:1fr 1fr;align-items:start}.preview{position:sticky;top:1rem}}
+.btn{font:inherit;min-height:44px;padding:.4rem 1rem;border:1px solid var(--line);background:#fff;color:var(--fg);border-radius:8px;cursor:pointer}
+.btn:hover{background:#eef1f6}
+.btn.primary{background:var(--pri);color:var(--pri-fg);border-color:var(--pri)}
+.btn.primary:hover{background:#1a40b5}
+.btn.danger{color:var(--danger);border-color:var(--danger)}
+:focus-visible{outline:3px solid #f59e0b;outline-offset:2px}
+.progress-box{margin-bottom:1rem}
+.progress-label{display:flex;justify-content:space-between}
+.bar{height:14px;background:#e3e7ee;border-radius:7px;overflow:hidden;border:1px solid var(--line)}
+.bar-fill{height:100%;width:0;background:var(--pri);transition:width .25s}
+.bar-fill.done{background:var(--ok)}
+.missing{margin-top:.5rem;font-size:.95rem}
+.missing .box{background:var(--warn-bg);border:1px solid #f0c27a;color:var(--warn);border-radius:8px;padding:.5rem .75rem}
+.missing .box.ok{background:#e8f6ee;border-color:#9bd3b2;color:var(--ok)}
+.missing ul{margin:.3rem 0 0;padding-left:1.2rem}
+.missing button{font:inherit;background:none;border:0;padding:0;color:inherit;text-decoration:underline;cursor:pointer}
+fieldset{border:0;margin:0 0 1rem;padding:0}
+legend{font-weight:600;margin-bottom:.4rem;padding:0}
+.type-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:.5rem}
+.type-list label{display:flex;align-items:center;gap:.4rem;border:1px solid var(--line);border-radius:8px;padding:.5rem .6rem;cursor:pointer;min-height:44px;background:#fff}
+.type-list input:checked+span{font-weight:700}
+.type-list label:has(input:checked){border-color:var(--pri);background:#eaf0ff}
+.type-list label:has(input:focus-visible){outline:3px solid #f59e0b}
+.field{margin-bottom:1rem}
+.field[hidden]{display:none}
+.field>label,.field>.lbl{display:block;font-weight:600}
+.req{color:var(--danger);font-weight:400;font-size:.85rem;margin-left:.3rem}
+.opt{color:var(--muted);font-weight:400;font-size:.85rem;margin-left:.3rem}
+.hint{color:var(--muted);font-size:.9rem;margin:.1rem 0 .3rem}
+input[type=text],textarea{width:100%;font:inherit;padding:.5rem;border:1px solid #7b8494;border-radius:8px;background:#fff;color:var(--fg)}
+textarea{min-height:96px;resize:vertical}
+.opts label{display:flex;gap:.5rem;align-items:flex-start;padding:.3rem 0;font-weight:400;min-height:36px}
+.opts input{margin-top:.35rem;width:18px;height:18px}
+.warn{color:var(--warn);font-size:.9rem}
+.row{display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.5rem}
+.prev-head{display:flex;justify-content:space-between;align-items:center;gap:.5rem}
+.prev-head h2{margin:0}
+#out{min-height:420px;font:14px/1.5 ui-monospace,Consolas,monospace;background:#f8f9fb}
+.status{min-height:1.4em;margin:.3rem 0;color:var(--ok);font-size:.95rem}
+.status.err{color:var(--danger)}
+.cfg textarea{font:13px/1.45 ui-monospace,Consolas,monospace;min-height:260px}
+footer{text-align:center;color:var(--muted);padding:1rem;font-size:.9rem}

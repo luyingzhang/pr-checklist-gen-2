@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PR 描述檢查清單產生器</title>
+<meta name="description" content="純前端 PR 描述產生器：選類型、填欄位、即時預覽 Markdown 並一鍵複製。">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#form-area" data-i18n="skip">跳到表單</a>
+
+<header class="top">
+  <div>
+    <h1 data-i18n="title">PR 描述檢查清單產生器</h1>
+    <p class="sub" data-i18n="subtitle">送出 Pull Request 前，先在這裡把說明寫完整。</p>
+  </div>
+  <div class="top-actions">
+    <button type="button" id="btn-lang" class="btn" aria-label="Switch language / 切換語言">English</button>
+  </div>
+</header>
+
+<main>
+  <details class="help" open>
+    <summary data-i18n="helpTitle">使用說明（第一次使用請先看）</summary>
+    <ol>
+      <li data-i18n="help1">先選擇 PR 類型，下方欄位與提示會跟著改變。</li>
+      <li data-i18n="help2">依提示填寫；標有「必填」的欄位完成後，進度條會到 100%。</li>
+      <li data-i18n="help3">右側（手機在下方）會即時產生 Markdown，不需要懂 Markdown 語法。</li>
+      <li data-i18n="help4">按「一鍵複製」，再貼到 GitHub / GitLab 的 PR 描述框即可。</li>
+      <li data-i18n="help5">內容只存在你的瀏覽器（localStorage 草稿），不會上傳任何資料。</li>
+    </ol>
+  </details>
+
+  <div class="layout">
+    <section id="form-area" aria-labelledby="h-form" class="panel">
+      <h2 id="h-form" data-i18n="formTitle">填寫內容</h2>
+
+      <div class="progress-box">
+        <div class="progress-label">
+          <span data-i18n="progress">完成度</span>
+          <strong id="pct">0%</strong>
+        </div>
+        <div class="bar" role="progressbar" aria-labelledby="h-form" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="bar">
+          <div class="bar-fill" id="bar-fill"></div>
+        </div>
+        <div id="missing" aria-live="polite" class="missing"></div>
+      </div>
+
+      <fieldset class="types">
+        <legend data-i18n="pickType">1. 選擇 PR 類型</legend>
+        <div id="type-list" class="type-list"></div>
+      </fieldset>
+
+      <form id="form" autocomplete="off" onsubmit="return false">
+        <div id="fields"></div>
+      </form>
+
+      <div class="row">
+        <button type="button" id="btn-clear" class="btn danger" data-i18n="clear">清除草稿</button>
+      </div>
+    </section>
+
+    <section class="panel preview" aria-labelledby="h-prev">
+      <div class="prev-head">
+        <h2 id="h-prev" data-i18n="previewTitle">Markdown 預覽</h2>
+        <button type="button" id="btn-copy" class="btn primary" data-i18n="copy">一鍵複製</button>
+      </div>
+      <p id="copy-status" class="status" role="status" aria-live="polite"></p>
+      <label for="out" class="sr" data-i18n="previewLabel">產生的 Markdown（可直接貼進 PR）</label>
+      <textarea id="out" readonly spellcheck="false"></textarea>
+    </section>
+  </div>
+
+  <details class="panel cfg">
+    <summary data-i18n="cfgTitle">維護者：自訂欄位與提示（JSON 設定）</summary>
+    <p data-i18n="cfgHelp">下方為目前使用的設定。維護者可直接修改 index.html 內 id="pr-config" 的 JSON 區塊作為預設值；也可在此即時試用（僅存在你的瀏覽器）。</p>
+    <label for="cfg-edit" class="sr">JSON</label>
+    <textarea id="cfg-edit" spellcheck="false" rows="16"></textarea>
+    <div class="row">
+      <button type="button" id="cfg-apply" class="btn primary" data-i18n="cfgApply">套用設定</button>
+      <button type="button" id="cfg-reset" class="btn" data-i18n="cfgReset">還原為頁面預設</button>
+    </div>
+    <p id="cfg-msg" class="status" role="status" aria-live="polite"></p>
+  </details>
+</main>
+
+<footer>
+  <p data-i18n="footer">純前端、無追蹤、無網路請求。MIT License。</p>
+</footer>
+
+<script type="application/json" id="pr-config">
+{
+  "fields": {
+    "summary": {
+      "kind": "textarea", "required": true,
+      "heading": {"zh": "變更摘要", "en": "Summary"},
+      "label": {"zh": "這個 PR 改了什麼？", "en": "What does this PR change?"},
+      "hint": {"zh": "用 1–3 句話說明改了哪些地方，讓審查者先有整體印象。", "en": "Describe the change in 1–3 sentences so reviewers get the big picture."},
+      "placeholder": {"zh": "例如：修正登入頁在空密碼時沒有顯示錯誤訊息的問題。", "en": "e.g. Show an error on the login page when the password is empty."}
+    },
+    "motivation": {
+      "kind": "textarea", "required": true,
+      "heading": {"zh": "動機", "en": "Motivation"},
+      "label": {"zh": "為什麼需要這個變更？", "en": "Why is this change needed?"},
+      "hint": {"zh": "說明背景或要解決的問題。沒有想法也沒關係，寫下你遇到的情況就好。", "en": "Explain the background or problem. Just describe what you ran into."}
+    },
+    "repro": {
+      "kind": "textarea", "required": true,
+      "heading": {"zh": "重現步驟", "en": "Steps to reproduce"},
+      "label": {"zh": "如何重現這個 bug？", "en": "How can the bug be reproduced?"},
+      "hint": {"zh": "請條列步驟，例如 1. 開啟…… 2. 點擊……", "en": "List the steps, e.g. 1. Open … 2. Click …"},
+      "placeholder": {"zh": "1. \n2. \n3. ", "en": "1. \n2. \n3. "}
+    },
+    "expected": {
+      "kind": "textarea", "required": true,
+      "heading": {"zh": "預期行為", "en": "Expected behavior"},
+      "label": {"zh": "預期應該發生什麼？", "en": "What should happen?"},
+      "hint": {"zh": "描述正確情況下的行為。", "en": "Describe the correct behavior."}
+    },
+    "actual": {
+      "kind": "textarea", "required": true,
+      "heading": {"zh": "實際行為", "en": "Actual behavior"},
+      "label": {"zh": "修正前實際發生什麼？", "en": "What happened before the fix?"},
+      "hint": {"zh": "可貼上錯誤訊息或日誌。", "en": "You may paste error messages or logs."}
+    },
+    "testing": {
+      "kind": "textarea", "required": true,
+      "heading": {"zh": "測試方式", "en": "How to test"},
+      "label": {"zh": "你如何驗證這個變更？審查者要怎麼測？", "en": "How did you verify it? How can reviewers test it?"},
+      "hint": {"zh": "寫下執行的指令或手動操作步驟，以及結果，例如：npm test 全部通過。", "en": "List commands or manual steps and the result, e.g. `npm test` passes."}
+    },
+    "breaking": {
+      "kind": "yesno", "required": true,
+      "heading": {"zh": "是否為破壞性變更", "en": "Breaking change"},
+      "label": {"zh": "這個變更會影響既有 API 或行為嗎？", "en": "Does this change affect existing APIs or behavior?"},
+      "hint": {"zh": "若既有使用者升級後程式可能壞掉，請選「是」。不確定也請選「是」並在下方說明。", "en": "Choose Yes if existing users could break after upgrading. If unsure, choose Yes and explain."},
+      "yes": {"zh": "是，有破壞性變更", "en": "Yes, it is breaking"},
+      "no": {"zh": "否，不影響既有 API", "en": "No, existing APIs are unaffected"}
+    },
+    "migration": {
+      "kind": "textarea", "required": true,
+      "showIf": {"field": "breaking", "equals": "yes"},
+      "heading": {"zh": "遷移說明", "en": "Migration notes"},
+      "label": {"zh": "使用者要如何遷移？", "en": "How should users migrate?"},
+      "hint": {"zh": "說明舊寫法與新寫法，或升級步驟。", "en": "Show the old vs. new usage or the upgrade steps."}
+    },
+    "issue": {
+      "kind": "issue", "required": false, "keyword": "Closes",
+      "heading": {"zh": "相關 Issue", "en": "Related issues"},
+      "label": {"zh": "相關 Issue 編號", "en": "Related issue numbers"},
+      "hint": {"zh": "只要填數字，多個用逗號分隔，例如 12, 34。合併後會自動關閉對應 Issue。", "en": "Numbers only, comma-separated, e.g. 12, 34. They will be closed on merge."},
+      "placeholder": {"zh": "12, 34", "en": "12, 34"}
+    },
+    "screenshots": {
+      "kind": "textarea", "required": false,
+      "heading": {"zh": "截圖 / 錄影", "en": "Screenshots"},
+      "label": {"zh": "截圖或錄影（介面有變動時建議附上）", "en": "Screenshots / recordings (recommended for UI changes)"},
+      "hint": {"zh": "把圖片直接拖曳到 PR 編輯框即可上傳；這裡可先寫「修改前／修改後」的說明。若沒有介面變動可留白。", "en": "Drag images into the PR editor to upload. Note before/after here. Leave blank if no UI change."}
+    },
+    "docsPages": {
+      "kind": "textarea", "required": true,
+      "heading": {"zh": "修改的文件", "en": "Docs changed"},
+      "label": {"zh": "修改了哪些文件或章節？", "en": "Which docs or sections changed?"},
+      "hint": {"zh": "列出檔名或章節標題。", "en": "List file names or section titles."}
+    },
+    "unchanged": {
+      "kind": "yesno", "required": true,
+      "heading": {"zh": "行為是否維持不變", "en": "Behavior unchanged"},
+      "label": {"zh": "重構後對外行為是否完全相同？", "en": "Is external behavior identical after the refactor?"},
+      "hint": {"zh": "重構原則上不改變行為。若有差異請選「否」並在摘要說明。", "en": "Refactors should not change behavior. If they do, choose No and explain in the summary."},
+      "yes": {"zh": "是，行為不變", "en": "Yes, unchanged"},
+      "no": {"zh": "否，有行為差異", "en": "No, behavior differs"}
+    },
+    "testScope": {
+      "kind": "textarea", "required": true,
+      "heading": {"zh": "新增的測試範圍", "en": "Test coverage added"},
+      "label": {"zh": "新增或修改的測試涵蓋什麼情境？", "en": "What scenarios do the new or changed tests cover?"},
+      "hint": {"zh": "例如：邊界值、錯誤處理、之前沒測到的分支。", "en": "e.g. edge cases, error handling, previously untested branches."}
+    },
+    "depInfo": {
+      "kind": "text", "required": true,
+      "heading": {"zh": "套件與版本", "en": "Package & versions"},
+      "label": {"zh": "套件名稱與版本變化", "en": "Package and version change"},
+      "hint": {"zh": "格式：套件 舊版本 → 新版本。", "en": "Format: package old → new."},
+      "placeholder": {"zh": "lodash 4.17.20 → 4.17.21", "en": "lodash 4.17.20 → 4.17.21"}
+    },
+    "depChangelog": {
+      "kind": "textarea", "required": false,
+      "heading": {"zh": "更新內容 / Changelog", "en": "Changelog / release notes"},
+      "label": {"zh": "該套件的更新重點或連結", "en": "Release notes or link"},
+      "hint": {"zh": "貼上 release notes 連結，或摘錄與本專案相關的變動。", "en": "Paste a release-notes link or relevant excerpts."}
+    },
+    "checklist": {
+      "kind": "checks", "required": false,
+      "heading": {"zh": "提交前檢查", "en": "Checklist"},
+      "label": {"zh": "送出前自我檢查", "en": "Self-check before submitting"},
+      "hint": {"zh": "勾選你已完成的項目；沒做到也沒關係，審查者會協助。", "en": "Tick what you have done. It is fine to leave some unticked."},
+      "options": [
+        {"zh": "我已閱讀專案的貢獻指南", "en": "I have read the contributing guide"},
+        {"zh": "本機測試已通過", "en": "Tests pass locally"},
+        {"zh": "必要時已更新文件", "en": "Docs are updated where needed"},
+        {"zh": "變更範圍單純，只包含這個 PR 的目的", "en": "The change is focused on a single purpose"}
+      ]
+    }
+  },
+  "types": {
+    "bug": {
+      "icon": "🐛", "label": {"zh": "修 bug", "en": "Bug fix"},
+      "fields": ["summary", "repro", "expected", "actual", "motivation", "testing", "breaking", "migration", "issue", "screenshots", "checklist"]
+    },
+    "feature": {
+      "icon": "✨", "label": {"zh": "新功能", "en": "New feature"},
+      "fields": ["summary", "motivation", "testing", "breaking", "migration", "issue", "screenshots", "checklist"]
+    },
+    "docs": {
+      "icon": "📝", "label": {"zh": "文件", "en": "Documentation"},
+      "fields": ["summary", "docsPages", "motivation", "issue", "screenshots", "checklist"]
+    },
+    "refactor": {
+      "icon": "♻️", "label": {"zh": "重構", "en": "Refactor"},
+      "fields": ["summary", "motivation", "unchanged", "testing", "breaking", "migration", "issue", "checklist"]
+    },
+    "test": {
+      "icon": "✅", "label": {"zh": "測試", "en": "Tests"},
+      "fields": ["summary", "testScope", "motivation", "testing", "issue", "checklist"]
+    },
+    "deps": {
+      "icon": "📦", "label": {"zh": "相依套件更新", "en": "Dependency update"},
+      "fields": ["summary", "depInfo", "depChangelog", "testing", "breaking", "migration", "issue", "checklist"]
+    }
+  }
+}
+</script>
+<script src="app.js"></script>
+</body>
+</html>
